@@ -1,5 +1,18 @@
 # Nian Saturator
 
+[Download Nian Saturator](https://github.com/javelinmaxx/J-SONIC-NianSaturator/releases/latest) · [Suite](https://github.com/javelinmaxx/J-SONIC-Processor-Suite) · [Build guide](https://github.com/javelinmaxx/J-SONIC-Processor-Suite/blob/master/docs/BUILDING.md)
+
+Build this project in the suite at `projects/NianSaturator`. The parent checkout provides
+JUCE, shared DSP and UI components, and plugin versions. Run build commands from
+the suite root.
+
+```sh
+git clone --recurse-submodules --shallow-submodules --depth 1 https://github.com/javelinmaxx/J-SONIC-Processor-Suite.git
+cd J-SONIC-Processor-Suite
+cmake -S projects/NianSaturator -B build/NianSaturator -DCMAKE_BUILD_TYPE=Release
+cmake --build build/NianSaturator --config Release --target NianSaturator_VST3
+```
+
 Two-band processor with a shared crossover, preventing overlapping cutoff
 settings. F mode tracks twelve spectrally prominent peaks in separate frequency
 cells and adds short bandpass pulses to detected onsets; T mode applies gentle tube-style drive
