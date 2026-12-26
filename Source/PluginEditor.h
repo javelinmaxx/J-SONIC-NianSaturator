@@ -1,4 +1,5 @@
 #pragma once
+#include "../../Shared/CollapsiblePanel.h"
 #include "../../Shared/PresetStrip.h"
 #include "../../Shared/EditorDimming.h"
 #include "../../Shared/PluginGpuRenderer.h"
@@ -13,6 +14,8 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
 private:
+    CollapsiblePanel folding;
+    void paintContent (juce::Graphics&);
     pluginGpu::Renderer gpu;
     class SignalDisplay final : public juce::Component, public juce::SettableTooltipClient, private juce::Timer
     {
@@ -25,7 +28,7 @@ private:
         void mouseUp(const juce::MouseEvent&) override;
     private:
         friend struct NianSaturatorEditorTestAccess;
-        void timerCallback() override { refresh(); }
+        void timerCallback() override { if (isVisible()) refresh(); }
         void setCrossoverAt(float x);
         void toggleDeltaSolo();
         NianSaturatorProcessor& processor;

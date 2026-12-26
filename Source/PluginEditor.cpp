@@ -1,6 +1,5 @@
 #include "../../Shared/PanelSurface.h"
 #include "PluginEditor.h"
-#include "../../Shared/EditorScaling.h"
 #include "../../Shared/EditorTooltips.h"
 #include "../../Shared/PerceptualPanelPalette.h"
 using namespace stageStyle;
@@ -70,7 +69,10 @@ NianSaturatorEditor::NianSaturatorEditor (NianSaturatorProcessor& p) : AudioProc
     mode.addItem ("F / PEAK",1); mode.addItem ("T / DRIVE",2);
     mode.setTooltip ("Selects short twelve-band transient enhancement or dynamically softened tube-style drive.");
     addAndMakeVisible (mode); modeAttachment = std::make_unique<State::ComboBoxAttachment> (p.parameters,"mode",mode);
-    editorScaling::enable (*this, designWidth, designHeight);
+    folding.enable (*this, p.parameters, designWidth, designHeight,
+    {
+        { "SPECTRUM", {16,254,412,162} }
+    });
     gpu.attach (*this);
     signalDisplay.refresh();
     dimmer.attach (*this, p.parameters, &bypass, &signalDisplay, "deltaSolo");
@@ -87,7 +89,7 @@ void NianSaturatorEditor::resized()
         sliders[i].setBounds (x, 156, 64, 76);
     }
     signalDisplay.setBounds (16, 254, 412, 162);
-    const auto scale = editorScaling::transform (*this, designWidth, designHeight);
+    const auto scale = folding.scale();
     signalDisplay.setTransform (scale);
     comparison.setBounds (16, 52, designWidth - 32, suitePresets::Strip::barHeight);
     comparison.setTransform (scale);
@@ -96,12 +98,17 @@ void NianSaturatorEditor::resized()
     mode.setTransform (scale);
     for (auto& slider : sliders) slider.setTransform (scale);
     for (auto& label : labels) label.setTransform (scale);
+    folding.layout();
 }
 void NianSaturatorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (background);
+    folding.paint (g, [&] { paintContent (g); });
+}
+
+void NianSaturatorEditor::paintContent (juce::Graphics& g)
+{
     g.saveState();
-    g.addTransform (editorScaling::transform (*this, designWidth, designHeight));
     g.setGradientFill (juce::ColourGradient (background.brighter (0.015f), 0, 0,
                                             background.darker (0.06f), 0, designHeight, false));
     g.fillRect (0, 0, designWidth, designHeight);
